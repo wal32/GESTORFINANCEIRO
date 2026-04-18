@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestão Financeira</title>
+<style>
+body{
+font-family: Arial, Helvetica, sans-serif;
+background:#eef2f7;
+margin:0;
+display:flex;
+justify-content:center;
+}
+.container{
+width:95%;
+max-width:700px;
+background:white;
+margin-top:30px;
+padding:25px;
+border-radius:12px;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+h1{
+text-align:center;
+margin-bottom:10px;
+}
+.saldo{
+text-align:center;
+font-size:32px;
+font-weight:bold;
+margin:15px 0;
+}
+input{
+width:100%;
+padding:12px;
+margin-top:10px;
+border-radius:8px;
+border:1px solid #ccc;
+font-size:16px;
+}
+.buttons{
+display:flex;
+gap:10px;
+margin-top:10px;
+}
+button{
+flex:1;
+padding:12px;
+border:none;
+border-radius:8px;
+font-size:16px;
+cursor:pointer;
+}
+.entrada{background:#16a34a;color:white;}
+.saida{background:#dc2626;color:white;}
+.lista{margin-top:20px;}
+.item{
+display:flex;
+justify-content:space-between;
+padding:12px;
+border-bottom:1px solid #eee;
+font-size:16px;
+}
+.pos{color:#16a34a;font-weight:bold;}
+.neg{color:#dc2626;font-weight:bold;}
+.footer{
+text-align:center;
+font-size:12px;
+margin-top:15px;
+color:#777;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>💰 Controle Financeiro</h1>
+
+<div class="saldo" id="saldo">Saldo: R$ 0.00</div>
+
+<input type="text" id="descricao" placeholder="Descrição da transação">
+<input type="number" id="valor" placeholder="Valor">
+
+<div class="buttons">
+<button class="entrada" onclick="addEntrada()">+ Entrada</button>
+<button class="saida" onclick="addSaida()">- Saída</button>
+</div>
+
+<div class="lista" id="lista"></div>
+
+<div class="footer">
+App financeiro simples • Funciona offline
+</div>
+</div>
+
+<script>
+
+let transacoes = JSON.parse(localStorage.getItem("transacoes")) || [];
+
+function salvar(){
+localStorage.setItem("transacoes", JSON.stringify(transacoes));
+}
+
+function atualizar(){
+
+let saldo = 0;
+let lista = document.getElementById("lista");
+lista.innerHTML = "";
+
+transacoes.forEach((t)=>{
+
+saldo += t.valor;
+
+let div = document.createElement("div");
+div.className="item";
+
+div.innerHTML = `
+<span>${t.desc}</span>
+<span class="${t.valor>0?'pos':'neg'}">R$ ${t.valor.toFixed(2)}</span>
+`;
+
+lista.appendChild(div);
+
+});
+
+document.getElementById("saldo").innerText = "Saldo: R$ " + saldo.toFixed(2);
+
+salvar();
+}
+
+function addEntrada(){
+
+let d = document.getElementById("descricao").value;
+let v = parseFloat(document.getElementById("valor").value);
+
+if(!d || !v) return;
+
+transacoes.push({desc:d, valor:v});
+
+limpar();
+atualizar();
+}
+
+function addSaida(){
+
+let d = document.getElementById("descricao").value;
+let v = parseFloat(document.getElementById("valor").value);
+
+if(!d || !v) return;
+
+transacoes.push({desc:d, valor:-v});
+
+limpar();
+atualizar();
+}
+
+function limpar(){
+document.getElementById("descricao").value="";
+document.getElementById("valor").value="";
+}
+
+atualizar();
+
+</script>
+
+</body>
+</html>
